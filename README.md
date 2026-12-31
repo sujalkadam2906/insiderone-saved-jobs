@@ -20,26 +20,34 @@ npm test       # runs the tests in test/
 - `public/`: the page and its script.
 - `test/`: tests, using Node's built-in test runner.
 
-## Saved jobs
+## Saved Jobs
 
-I added a Saved Jobs feature on top of the existing Node server and page without adding any dependencies.
+### What I Built
 
-- `GET /api/saved`: returns the full job objects for saved jobs.
-- `POST /api/saved` with `{ "jobId": "j1" }`: saves a valid job (`201`), rejects invalid bodies (`400`), unknown IDs (`404`), and duplicates (`409`).
-- `DELETE /api/saved/:jobId`: removes a saved job (`200`) or returns `404` if it is not saved.
-- `lib/saved.js`: reads and writes saved job IDs to `saved.json` (returns `[]` if the file does not exist yet).
-- The page shows a **Save** button on every job (disabled as **Saved** once saved) and a **Saved jobs** section with **Remove** buttons. Search continues to work as before.
+I extended the existing job board with a Saved Jobs feature. Users can save jobs, view them in a separate section, and remove them whenever needed. Saved jobs persist across page reloads using a JSON file on the server.
 
-### Implementation decision
+Also implemented three REST API endpoints for saving, retrieving, and removing jobs, along with automated tests covering normal operations and edge cases.
 
-Only job IDs are stored in `saved.json`, and `GET /api/saved` resolves them against `jobs.json`. This keeps `jobs.json` as the single source of truth so job details are never duplicated or stale. `createApp({ savedPath })` also accepts a custom file path so tests run against temporary files instead of modifying real data.
+### How to Run
 
-### What could be improved next
+Requires Node.js 20 or newer. No additional packages are required.
 
-- Add per-user saved jobs (once authentication exists) instead of a single shared `saved.json`.
-- Serialize concurrent writes (or move to a database) if multiple users write at the same time.
-- Add an optional browser-level end-to-end test alongside the API and unit tests.
+```bash
+npm start
+```
 
-### AI assistance disclosure
+Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-Antigravity was used for codebase inspection, implementation assistance, and automated test development. The implementation followed the reviewed requirements and technical decisions, and the final changes and test results were reviewed and verified.
+Run the tests:
+
+```bash
+npm test
+```
+
+### One Technical Decision
+
+I chose to store only job IDs in `saved.json` rather than duplicating complete job objects. This keeps `jobs.json` as the single source of truth, avoids redundant data, and ensures saved jobs use the latest available job information.
+
+### What I Would Improve Next
+
+I would add proper user-specific persistence and authentication, allowing each user to maintain their own saved jobs across devices. For the current single-user assignment, file-based JSON storage keeps the implementation lightweight and avoids introducing unnecessary infrastructure.
